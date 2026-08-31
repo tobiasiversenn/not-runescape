@@ -4,12 +4,25 @@ using OsrsTracker;
 var bossLogs = new List<BossLog>();
 var player = new Player();
 
+Console.WriteLine("Enter your name");
+string name = Console.ReadLine();
+
+if (name == "")
+{
+    Console.WriteLine("Name must not be null");
+}
+
+else
+{
+    Console.WriteLine("Welcome " + name);
+}
+
 Console.WriteLine("=== OSRS Boss & Combat Tracker ===");
 
 while (true)
 {
     Console.WriteLine($"\n[HP: {player.CurrentHp}/{player.MaxHp} | Gold: {player.Gold} GP]");
-    Console.Write("[1] Log Boss Kill  [2] View Drop Log  [3] View Inventory  [4] Drop Item  [99] Fight Hill Giant  [0] Exit\nChoice: ");
+    Console.Write("[1] Log Boss Kill  [2] View Drop Log  [3] View Inventory  [4] Drop Item [5] Rest at lumbridge [99] Fight Hill Giant  [0] Exit\nChoice: ");
     var input = Console.ReadLine()?.Trim();
 
     if (input == "0") break;
@@ -30,6 +43,7 @@ while (true)
     }
     else if (input == "2")
     {
+        Console.WriteLine("Total number of drops: " + bossLogs.Count);
         Console.WriteLine("\n--- Drop Log ---");
         if (bossLogs.Count == 0) Console.WriteLine("No drops logged yet!");
         for (int i = 0; i < bossLogs.Count; i++)
@@ -47,6 +61,12 @@ while (true)
     {
         HandleDropItem(player);
     }
+    else if (input == "5")
+    {
+        player.CurrentHp = player.MaxHp;
+        Console.WriteLine("Player hp was restored");
+        Console.WriteLine("Player hp is now restored to" + player.CurrentHp);
+    }
     else if (input == "99")
     {
         StartGiantFight(player, bossLogs);
@@ -60,6 +80,10 @@ static void HandleDropItem(Player player)
 
     Console.Write("\nEnter the exact name of the item to drop: ");
     string itemToDrop = Console.ReadLine()?.Trim() ?? "";
+    if (itemToDrop == "LOBSTER" || itemToDrop == "lobster")
+    {
+        player.DropItem("Lobster", 1);
+    }
 
     Console.Write("How many to drop?: ");
     if (int.TryParse(Console.ReadLine(), out int amount) && amount > 0)
@@ -100,7 +124,7 @@ static void StartGiantFight(Player player, List<BossLog> bossLogs)
     while (player.CurrentHp > 0 && giantHp > 0)
     {
         Console.WriteLine($"Your HP: {player.CurrentHp}/{player.MaxHp} | Hill Giant HP: {giantHp}");
-        Console.Write("Action: [1] Slash with Rune Scimitar  [2] Eat Lobster\nChoice: ");
+        Console.Write("Action: [1] Slash with Rune Scimitar  [2] Eat Lobster [3] Special attack in combat \nChoice: ");
         var choice = Console.ReadLine()?.Trim();
 
         if (choice == "1")
@@ -118,6 +142,23 @@ static void StartGiantFight(Player player, List<BossLog> bossLogs)
                 player.Inventory["Lobster"]--;
                 player.CurrentHp = Math.Min(player.MaxHp, player.CurrentHp + 12);
                 Console.WriteLine($"\nYou ate a Lobster! Restored HP to {player.CurrentHp}.");
+            }
+            else if (choice == "3")
+            {
+                if (player.Gold <= 0)
+                {
+                    return;
+                }
+                else
+                {
+                    rng.Next(0, 10);
+                    rng.Next(0, 10);
+                }
+                
+                
+                
+                player.Gold -= 50;
+
             }
             else
             {
